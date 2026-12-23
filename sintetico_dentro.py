@@ -6,7 +6,7 @@ de verdad para esa especie en RD (conteos por mes consultados el 23/12/2026), re
 una altura preferida por mes que imita la dinámica documentada, más unos sitios muy visitados.
 Las posiciones y las alturas de esta prueba NO son reales; los conteos por mes sí.
 """
-import numpy as np, math, datetime as dt
+import numpy as np, datetime as dt
 
 # Conteos reales por mes en RD (GBIF, todos los años, facet=month, 23/12/2026)
 CONTEOS = {

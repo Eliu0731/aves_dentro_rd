@@ -58,9 +58,23 @@ Lo que se ve: el querebebé está de abril a septiembre; la golondrina de iglesi
 ## Cómo se calcula la animación
 
 1. Registros de GBIF de la especie con coordenadas en RD (sin problemas geoespaciales, incertidumbre ≤ 10 km).
-2. Rejilla semanal sobre el mapa, suavizada ±3 semanas y en el espacio; las semanas con pocos registros se completan con la distribución de todo el año.
-3. Transporte óptimo (Sinkhorn) entre semanas consecutivas: cada línea es un ave que pasa de una semana a la siguiente.
-4. En las de verano e invierno, la parte de las aves que no está en la isla (según la presencia relativa real de GBIF) sale volando del mapa hacia el sur o el norte y vuelve al llegar la temporada.
-5. La altura de cada registro se lee del DEM Copernicus GLO-90 (nunca de GeoNames); el gráfico muestra la mediana por mes y, con una sola especie, los cuartiles.
+2. Rejilla semanal sobre el mapa, suavizada ±3 semanas y en el espacio; las semanas con pocos registros se completan con la distribución de todo el año. Fuera de RD la densidad es 0.
+3. Corrección por esfuerzo: cada celda se divide entre los reportes de todas las aves en esa zona y época (mapas de densidad de GBIF), más el esfuerzo medio de una celda, para que un reporte suelto en un sitio casi sin visitas no domine.
+4. Transporte óptimo (Sinkhorn) entre semanas consecutivas: cada línea es un ave que pasa de una semana a la siguiente. Cada ave termina el año donde lo empezó, para que el video cierre el ciclo; en las cuatro especies medidas, eso desvía el reparto semanal entre 7 y 10 % de media.
+5. En las de verano e invierno, la parte de las aves que no está en la isla (según la presencia relativa real de GBIF) sale volando del mapa hacia el sur o el norte y vuelve al llegar la temporada.
+6. La altura de cada registro se lee del DEM Copernicus GLO-90 (nunca de GeoNames). El gráfico muestra la mediana de cada mes con sus dos vecinos; cada registro pesa según la superficie y el esfuerzo de su franja de altura. Con una sola especie se ven también los cuartiles.
 
-Es una animación de dónde se registra la especie, no un seguimiento: el brillo también refleja dónde hay más observadores.
+### Qué muestran los reportes sobre la altura (2000–2025)
+
+Diferencia entre la mediana corregida de junio-agosto y la de diciembre-febrero, con intervalo del 95 % (remuestreo por sitios):
+
+| Especie | Diferencia | Intervalo |
+|---|---|---|
+| Jilguero | −171 m | −422 a +119 |
+| Canario | 0 m | −362 a +350 |
+| Golondrina verde | +141 m | −89 a +678 |
+| Pico cruzado | 0 m | −311 a +440 |
+
+En ninguna de las cuatro hay un cambio claro. No contradice la literatura: hay pocos registros en lo alto (solo de 3 a 8 % de los reportes de aves de cada mes son de más de 900 m) y muchos se repiten en los mismos sitios. La corrección es aproximada, porque cuenta reportes y no listas de observación.
+
+Es una animación de dónde se registra la especie, no un seguimiento: la corrección reduce, pero no elimina, el efecto de dónde hay más observadores.

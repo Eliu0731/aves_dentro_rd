@@ -1,6 +1,5 @@
 #@title 3. Panel: elige las aves y genera el video { display-mode: "form" }
 import os, sys, io, time, importlib
-import numpy as np
 import ipywidgets as w
 from IPython.display import display, Video, Image as IImage, clear_output
 sys.path.insert(0, "/content")
@@ -43,6 +42,8 @@ color_estela = w.ColorPicker(concise=False, value=ad.ESPECIES["Jilguero"]["color
 nota_color = w.HTML()
 llegadas = w.Checkbox(value=True, description="Llegadas y salidas según la presencia real en RD (verano e invierno)",
                       layout=w.Layout(width="600px"))
+corregir = w.Checkbox(value=True, description="Corregir por dónde se observa más (reportes de todas las aves en GBIF)",
+                      layout=w.Layout(width="600px"))
 c_pueblos = w.Checkbox(value=True, description="Pueblos")
 c_picos = w.Checkbox(value=True, description="Picos (altura del DEM)")
 c_montanas = w.Checkbox(value=True, description="Montañas")
@@ -82,14 +83,31 @@ def elegidas():
         raise ValueError("Elige al menos una especie.")
     if len(nombres) > 3:
         raise ValueError("Elige hasta 3 especies para que se lean los colores.")
-    return [(n, ad.ESPECIES[n]["cientifico"], ad.ESPECIES[n]["tipo"], ad.ESPECIES[n]["color"], ad.ESPECIES[n]["dinamica"])
+    cols = ad.colores_comparar(nombres)
+    return [(n, ad.ESPECIES[n]["cientifico"], ad.ESPECIES[n]["tipo"], cols[n], ad.ESPECIES[n]["dinamica"])
             for n in nombres]
 
 
 _dem = {}
+_listo = {}
 
 
 def preparar_todo():
+    """Prepara el mapa; si nada cambió desde la vista previa, reutiliza lo ya calculado."""
+    foto_subida = b""
+    if subir.value:
+        v = subir.value[0] if isinstance(subir.value, (list, tuple)) else list(subir.value.values())[0]
+        foto_subida = bytes(v["content"])
+    llave = (elegidas(), anios.value, formato.value, inicio.value, particulas.value, llegadas.value, corregir.value,
+             c_pueblos.value, c_picos.value, c_montanas.value, c_rios.value, c_mares.value, c_foto.value,
+             hash(foto_subida), credito_foto.value)
+    if _listo.get("llave") != llave:
+        _listo.clear()
+        _listo["p"] = _preparar(foto_subida); _listo["llave"] = llave
+    return _listo["p"]
+
+
+def _preparar(foto_subida):
     W, H = FORMATOS[formato.value]
     lista = []
     sel = elegidas()
@@ -107,10 +125,9 @@ def preparar_todo():
                              % (len(datos["lat"]), cient))
         foto, cred = None, None
         if len(sel) == 1:
-            if subir.value:
-                v = subir.value[0] if isinstance(subir.value, (list, tuple)) else list(subir.value.values())[0]
+            if foto_subida:
                 from PIL import Image
-                foto = Image.open(io.BytesIO(bytes(v["content"]))); cred = credito_foto.value.strip() or None
+                foto = Image.open(io.BytesIO(foto_subida)); cred = credito_foto.value.strip() or None
             elif c_foto.value:
                 avisar(0.21, "Buscando foto en iNaturalist"); foto, cred = ad.foto_inat(cient)
         lista.append(dict(nombre=nombre, cientifico=cient, tipo=tipo, color=color, dinamica=frase, datos=datos,
@@ -122,17 +139,22 @@ def preparar_todo():
              "rios": c_rios.value, "mares": c_mares.value}
     p = ad.preparar(lista, W=W, H=H, n_total=particulas.value, semana_ini=INICIOS[inicio.value], capas=capas,
                     carpeta=CARPETA, dir_fuentes=FUENTES, dem=_dem["dem"], paises=_dem["paises"],
-                    usar_presencia=llegadas.value, progreso=lambda f, t: avisar(0.28 + 0.22 * f, t))
+                    usar_presencia=llegadas.value, corregir=corregir.value, progreso=lambda f, t: avisar(0.28 + 0.22 * f, t))
     dg = p["diag"]
     print("Diagnóstico v%s (esfuerzo: %s):" % (dg["version"], dg["esfuerzo"]))
     for e in dg["especies"]:
         print("  %s: %d registros dentro de RD, %d quitados fuera de la caja, %d semanas con pocos registros "
               "(se completan con la distribución del año)" % (e["nombre"], e["registros"], e["quitados_fuera_de_RD"],
                                                                e["semanas_con_pocos_registros"]))
+        c = e["cambio_altura"]
+        if c:
+            print("     altura mediana: invierno %.0f m, verano %.0f m; diferencia %+.0f m (95 %%: %+.0f a %+.0f)" % (
+                c["invierno"], c["verano"], c["dif"], *c["ic"]))
+    print("  Corregido por dónde se observa: %s" % ("sí" if dg["corregido"] else "NO"))
     if p["nombres"]:
         print("  Nombres de las capas: %s · picos con altura del DEM: %s" % (
             p["nombres"]["fuente"], ", ".join("%s %d m" % (n, h) for n, _, _, h in p["nombres"]["picos"])))
-    p["clave"] = "_".join(x[1].split()[0][:4] + x[1].split()[-1][:4] for x in sel)
+    p["clave"] = "_".join(x[1].split()[0][:4] + x[1].split()[-1][:4] for x in sel) + "_%d_%d" % anios.value
     return p
 
 
@@ -146,7 +168,8 @@ def vista(_):
             ims = ad.render_video(p["especies"], p["W"], p["H"], p["d"], p["bg"], p["estatica"], None,
                                   segundos=duracion.value, estela=estela.value, dir_fuentes=FUENTES,
                                   intensidad=intensidad.value, solo_frames=frs, grafico=p["grafico"],
-                                  semana_ini=p["semana_ini"], progreso=lambda f, t: avisar(0.5 + 0.5 * f, t))
+                                  semana_ini=p["semana_ini"], haiti=p["haiti"],
+                                  progreso=lambda f, t: avisar(0.5 + 0.5 * f, t))
             from PIL import Image
             ww, hh = ims[0].size
             k = 380.0 / max(ww, hh) * (1.6 if hh > ww else 1.0)
@@ -171,6 +194,7 @@ def video(_):
             ad.render_video(p["especies"], p["W"], p["H"], p["d"], p["bg"], p["estatica"], ruta,
                             segundos=duracion.value, estela=estela.value, dir_fuentes=FUENTES,
                             intensidad=intensidad.value, grafico=p["grafico"], semana_ini=p["semana_ini"],
+                            haiti=p["haiti"],
                             progreso=lambda f, t: avisar(0.5 + 0.5 * f, t + "  (%.0f s)" % (time.time() - t0)))
             listos = []
             if salida_tipo.value in ("GIF", "MP4 y GIF"):
@@ -231,7 +255,7 @@ display(w.VBox([
     w.HTML("<h3 style='margin:4px 0'>Aves que se mueven dentro de República Dominicana</h3>"), version,
     modo, especie, dinamica, otra_cient, otra_nombre, otra_tipo, otra_texto, preset, varias, anios,
     w.HTML("<b>Video</b>"), formato, inicio, duracion, particulas, estela, w.HBox([color_estela, nota_color]),
-    intensidad, llegadas, salida_tipo, gif_ancho, gif_fps, gif_seg,
+    intensidad, llegadas, corregir, salida_tipo, gif_ancho, gif_fps, gif_seg,
     w.HTML("<b>Capas del mapa</b>"), w.HBox([c_pueblos, c_picos, c_montanas]), w.HBox([c_rios, c_mares]),
     w.HTML("<b>Foto de la tarjeta</b> (solo con una especie)"), c_foto, w.HBox([subir, credito_foto]),
     w.HBox([b_vista, b_video]), barra, estado, salida]))

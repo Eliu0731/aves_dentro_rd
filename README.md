@@ -4,9 +4,9 @@
 
 Mapa animado de estelas, semana a semana, de cómo se reparten y se mueven las aves **dentro** de RD durante el año. Mismo estilo que el mapa de aves migratorias (relieve gris, mar azul oscuro, reloj estacional, tarjeta con foto, estelas del color del ave), con el mapa centrado en RD y un gráfico nuevo: la altura de los reportes por mes, leída del DEM, y la presencia de la especie en RD.
 
-![Prueba con datos de prueba](ejemplos/prueba_tres_dinamicas_datos_de_prueba.gif)
+![Jilguero, querebebé y zorzal de Bicknell durante el año](ejemplos/tres_dinamicas.gif)
 
-*La animación de ejemplo usa DATOS DE PRUEBA: las posiciones están sorteadas sobre el DEM; solo los conteos por mes son reales de GBIF. En Colab se usan los registros reales.*
+*Jilguero, querebebé y zorzal de Bicknell con registros reales de GBIF (2000–2025).*
 
 ## Tres dinámicas y sus especies
 
@@ -27,11 +27,27 @@ Cada especie, su dinámica documentada y su fuente están en [FUENTES.md](FUENTE
 
 En las especies de verano e invierno, las aves que no están en la isla salen volando del mapa hacia el sur o el norte y vuelven con la temporada, según la presencia real en RD (reportes de la especie / reportes de todas las aves, por mes).
 
+Las aves se dibujan solo dentro de RD (Haití queda como fondo atenuado, sin registros ni estelas) y el video cierra el ciclo: el último fotograma enlaza con el primero.
+
+## Qué corrige y qué no
+
+- El mapa y el gráfico se corrigen por **dónde se observa más**: reportes de la especie frente a reportes de todas las aves en el mismo lugar y mes. Se puede apagar en el panel.
+- La frase de la tarjeta viene de la literatura. Los reportes pueden no mostrarla: en el jilguero, por ejemplo, no hay un cambio claro de altura entre invierno y verano, y el mapa vertical lo dice.
+- Es una animación de reportes, no un seguimiento de aves.
+
+## Archivos
+
+- `aves_dentro_rd.ipynb`: el cuaderno de Colab.
+- `aves_dentro_rd.py` y `panel_dentro.py`: el código. Después de cambiarlos, corre `python armar_cuaderno.py` para copiarlos al cuaderno.
+- `pruebas.py`: pruebas básicas sin conexión (`python -m unittest pruebas`).
+- `sintetico_dentro.py`: datos inventados para probar sin GBIF; no son observaciones.
+
 ## Fuentes de datos
 
 - Registros: GBIF.org (sobre todo eBird), licencias CC0, CC BY y CC BY-NC.
 - Relieve, alturas de los picos y ríos (acumulación de flujo): Copernicus DEM GLO-90 (© DLR/Airbus, ESA, AWS Open Data).
-- Costas y frontera: Natural Earth. Nombres: GeoNames (solo nombre y posición).
+- Esfuerzo de observación: mapas de densidad de GBIF (todas las aves, por mes).
+- Costas y frontera: Natural Earth. Nombres: GeoNames y una lista propia de picos, sierras y ríos principales (solo nombre y posición).
 - Foto: iNaturalist con licencia abierta.
 
 Créditos del mapa: @elisaurysuárez
