@@ -50,4 +50,8 @@ Las aves se dibujan solo dentro de RD (Haití queda como fondo atenuado, sin reg
 - Costas y frontera: Natural Earth. Nombres: GeoNames y una lista propia de picos, sierras y ríos principales (solo nombre y posición).
 - Foto: iNaturalist con licencia abierta.
 
+## Licencia
+
+El código tiene licencia [MIT](LICENSE). Los datos y las fotos conservan la suya: los registros de GBIF y las fotos de iNaturalist pueden ser CC BY-NC (sin uso comercial), así que revisa los créditos de cada video antes de usarlo con fines comerciales.
+
 Créditos del mapa: @elisaurysuárez
