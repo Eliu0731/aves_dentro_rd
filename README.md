@@ -1,6 +1,6 @@
 # Aves que se mueven dentro de República Dominicana
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Eliu0731/aves_migratorias/blob/main/aves_dentro_rd.ipynb)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Eliu0731/aves_dentro_rd/blob/main/aves_dentro_rd.ipynb)
 
 Mapa animado de estelas, semana a semana, de cómo se reparten y se mueven las aves **dentro** de RD durante el año. Mismo estilo que el mapa de aves migratorias (relieve gris, mar azul oscuro, reloj estacional, tarjeta con foto, estelas del color del ave), con el mapa centrado en RD y un gráfico nuevo: la altura de los reportes por mes, leída del DEM, y la presencia de la especie en RD.
 
